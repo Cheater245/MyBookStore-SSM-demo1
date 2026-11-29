@@ -62,8 +62,8 @@ class UserServiceTest {
         user.setId(1L);
         user.setUsername("alice");
         user.setDisplayName("Alice");
-        user.setRole("CUSTOMER");
-        user.setStatus("ENABLED");
+        user.setIsAdmin(0);
+        user.setStatus(1);
         user.setPassword("$2a$10$secretHashShouldNotLeak");
 
         when(userMapper.selectOne(any(Wrapper.class))).thenReturn(user);

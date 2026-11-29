@@ -4,47 +4,40 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 /**
- * 教学账号，对应 mybookstore 数据库中的 store_user 表。
+ * 用户实体，对应 MyBookStore 数据库中的 user 表。
+ * status：1=启用 0=禁用；isAdmin：1=管理员 0=普通用户。
  */
 @Data
-@TableName("store_user")
+@TableName("user")
 public class User {
 
-    /** 内部主键，数据库自增 BIGINT */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    /** 登录名 */
+    /** 登录名（唯一） */
     private String username;
 
     /** BCrypt 散列，不保存明文密码 */
     private String password;
 
-    /** 显示名称 */
+    /** 昵称 */
     private String displayName;
 
-    /** 角色：CUSTOMER 或 ADMIN */
-    private String role;
+    /** 1=启用 0=禁用 */
+    private Integer status;
 
-    /** 状态：ENABLED 或 DISABLED */
-    private String status;
+    /** 1=管理员 0=普通用户 */
+    private Integer isAdmin;
 
-    /** 邮箱 */
-    private String email;
-
-    /** 手机号 */
     private String phone;
 
-    /** 创建时间 */
-    private LocalDateTime createdAt;
+    private String email;
 
-    /** 更新时间 */
-    private LocalDateTime updatedAt;
+    private LocalDateTime createAt;
 
+    private LocalDateTime updateAt;
 }

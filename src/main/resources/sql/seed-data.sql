@@ -35,6 +35,6 @@ as new on duplicate key update
   `on_sale` = new.`on_sale`, `sort_order` = new.`sort_order`;
 
 -- 管理员账号：admin / admin123（BCrypt 散列）
-insert into `user` (`username`, `password`, `status`, `is_admin`, `phone`, `email`) values
-('admin', '$2a$10$i/5yCaFv/PT2OPYQqdRsYeAZwx1dyjr1yyY3aU.egu72uv1OMwvZ6', 1, 1, null, 'admin@mybookstore.local')
-as new on duplicate key update `password` = new.`password`, `status` = 1, `is_admin` = 1;
+insert into `user` (`username`, `display_name`, `password`, `status`, `is_admin`, `phone`, `email`) values
+('admin', '管理员', '$2a$10$i/5yCaFv/PT2OPYQqdRsYeAZwx1dyjr1yyY3aU.egu72uv1OMwvZ6', 1, 1, null, 'admin@mybookstore.local')
+as new on duplicate key update `display_name` = new.`display_name`, `password` = new.`password`, `status` = 1, `is_admin` = 1;

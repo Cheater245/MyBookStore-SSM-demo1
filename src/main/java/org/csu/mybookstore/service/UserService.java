@@ -27,12 +27,22 @@ public class UserService {
      */
     public Optional<UserReadResult> findByUsername(String username) {
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(User::getId, User::getUsername, User::getDisplayName, User::getRole, User::getStatus)
+        wrapper.select(User::getId, User::getUsername, User::getDisplayName, User::getIsAdmin, User::getStatus)
                 .eq(User::getUsername, username);
         User user = userMapper.selectOne(wrapper);
-        return Optional.ofNullable(user)
-                .map(u -> new UserReadResult(
-                        u.getId(), u.getUsername(), u.getDisplayName(), u.getRole(), u.getStatus()));
+        return Optional.ofNullable(user).map(UserService::toReadResult);
+    }
+
+    /**
+     * 把实体里 tinyint 语义的 isAdmin / status 映射为对外的 ADMIN/CUSTOMER 与 ENABLED/DISABLED。
+     */
+    private static UserReadResult toReadResult(User user) {
+        return new UserReadResult(
+                user.getId(),
+                user.getUsername(),
+                user.getDisplayName(),
+                Integer.valueOf(1).equals(user.getIsAdmin()) ? "ADMIN" : "CUSTOMER",
+                Integer.valueOf(1).equals(user.getStatus()) ? "ENABLED" : "DISABLED");
     }
 
 }

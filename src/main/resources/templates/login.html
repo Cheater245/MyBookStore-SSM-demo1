@@ -35,15 +35,19 @@
       <h1>回到你的书架</h1>
       <p class="sub">登录后可同步购物车、查看订单与收藏。</p>
 
+      <div class="filter-note" th:if="${param.changed}" style="color:#2e7d32;margin-bottom:12px;">密码已修改，请重新登录</div>
+      <div class="filter-note" th:if="${loginError}" th:text="${loginError}" style="color:#c0392b;margin-bottom:12px;"></div>
+
       <div class="tabs">
-        <button class="tab is-active" type="button" data-tab="login">登录</button>
-        <button class="tab" type="button" data-tab="register">注册</button>
+        <button class="tab" th:classappend="${showRegister == null} ? 'is-active' : ''" type="button" data-tab="login">登录</button>
+        <button class="tab" th:classappend="${showRegister != null} ? 'is-active' : ''" type="button" data-tab="register">注册</button>
       </div>
 
       <form data-panel="login" th:action="@{/login}" method="post">
+        <input type="hidden" name="redirect" th:value="${redirect}">
         <div class="form-field">
-          <label for="username">账号 / 邮箱</label>
-          <input id="username" name="username" type="text" placeholder="chenmo" autocomplete="username">
+          <label for="username">账号</label>
+          <input id="username" name="username" type="text" placeholder="4–20 位字母、数字或下划线" autocomplete="username">
         </div>
         <div class="form-field">
           <label for="password">密码</label>
@@ -56,7 +60,8 @@
         <button class="btn btn--accent btn--block" type="submit">登录</button>
       </form>
 
-      <form data-panel="register" th:action="@{/register}" method="post" hidden>
+      <form data-panel="register" th:action="@{/register}" method="post" th:hidden="${showRegister == null}">
+        <div class="filter-note" th:if="${registerError}" th:text="${registerError}" style="color:#c0392b;margin-bottom:12px;"></div>
         <div class="form-field">
           <label for="displayName">昵称</label>
           <input id="displayName" name="displayName" type="text" placeholder="想让我们怎么称呼你">
@@ -71,7 +76,7 @@
         </div>
         <div class="form-field">
           <label for="regPassword">密码</label>
-          <input id="regPassword" name="password" type="password" placeholder="至少 6 位">
+          <input id="regPassword" name="password" type="password" placeholder="至少 8 位">
         </div>
         <div class="form-check">
           <label><input type="checkbox" checked> 我已阅读并同意《用户协议》</label>
@@ -86,7 +91,6 @@
       </div>
 
       <p class="auth-foot">
-        演示账号：chenmo / 123456（仅作展示，提交后返回首页）<br>
         <a th:href="@{/main}">← 先逛逛书店</a>
       </p>
     </div>

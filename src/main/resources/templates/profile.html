@@ -27,57 +27,48 @@
       <a class="is-active" th:href="@{/profile}">个人资料</a>
       <a th:href="@{/orders}">我的订单</a>
       <a th:href="@{/password}">修改密码</a>
-      <a th:href="@{/login}">退出登录</a>
+      <a th:href="@{/logout}">退出登录</a>
     </aside>
 
     <section class="account-body">
       <div class="account-head">
-        <span class="avatar" th:text="${#strings.substring(demoUser,0,1)}">陈</span>
+        <span class="avatar" th:text="${#strings.substring(#strings.isEmpty(profile.displayName) ? profile.username : profile.displayName, 0, 1)}">陈</span>
         <div>
-          <h1 th:text="${demoUser}">陈默</h1>
+          <h1 th:text="${#strings.isEmpty(profile.displayName) ? profile.username : profile.displayName}">陈默</h1>
           <div class="account-meta">
-            <span>青藤会员</span>
-            <span>加入于 2025 年 3 月</span>
-            <span th:text="'@' + ${demoUsername}">@chenmo</span>
+            <span th:text="${profile.role == 'ADMIN' ? '管理员' : '普通会员'}">普通会员</span>
+            <span th:if="${profile.createAt != null}" th:text="'加入于 ' + ${#temporals.format(profile.createAt, 'yyyy 年 M 月')}">加入于 2025 年 3 月</span>
+            <span th:text="'@' + ${profile.username}">@chenmo</span>
           </div>
         </div>
       </div>
+
+      <div class="filter-note" th:if="${msg}" th:text="${msg}" style="color:#2e7d32;margin-bottom:12px;">资料已保存</div>
+      <div class="filter-note" th:if="${error}" th:text="${error}" style="color:#c0392b;margin-bottom:12px;">错误提示</div>
 
       <form th:action="@{/profile}" method="post">
         <div class="form-grid">
           <div class="form-field">
             <label for="username">登录名</label>
-            <input id="username" type="text" th:value="${demoUsername}" disabled>
+            <input id="username" type="text" th:value="${profile.username}" disabled>
           </div>
           <div class="form-field">
             <label for="displayName">昵称</label>
-            <input id="displayName" type="text" th:value="${demoUser}">
+            <input id="displayName" name="displayName" type="text" th:value="${profile.displayName}" placeholder="想让我们怎么称呼你">
           </div>
           <div class="form-field">
             <label for="email">邮箱</label>
-            <input id="email" type="email" th:value="${demoEmail}">
+            <input id="email" name="email" type="email" th:value="${profile.email}" placeholder="you@example.com">
           </div>
           <div class="form-field">
             <label for="phone">手机号</label>
-            <input id="phone" type="tel" th:value="${demoPhone}">
-          </div>
-          <div class="form-field">
-            <label for="birthday">生日</label>
-            <input id="birthday" type="date" value="1998-06-18">
-          </div>
-          <div class="form-field">
-            <label for="level">会员等级</label>
-            <input id="level" type="text" value="青藤会员" disabled>
-          </div>
-          <div class="form-field full">
-            <label for="address">默认收货地址</label>
-            <textarea id="address" th:text="${demoAddress}">上海市杨浦区邯郸路 220 号 3 号楼 502 室</textarea>
+            <input id="phone" name="phone" type="tel" th:value="${profile.phone}" placeholder="用于订单联系">
           </div>
         </div>
 
         <div class="form-actions">
           <button class="btn btn--accent" type="submit">保存修改</button>
-          <small>演示环境：保存后仅刷新页面，不会写入数据库。</small>
+          <small>昵称会展示在会员中心页面。</small>
         </div>
       </form>
     </section>

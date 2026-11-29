@@ -1,6 +1,7 @@
 package org.csu.mybookstore.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
@@ -11,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 商品，对应 mybookstore 数据库中的 product 表。
- * 一个商品对应一个可销售 SKU，不做多规格；下架通过 status 表示，不物理删除。
+ * 一个商品对应一个可销售 SKU，不做多规格；下架通过 on_sale 表示，不物理删除。
  */
 @Getter
 @Setter
@@ -31,7 +32,11 @@ public class Product {
     /** 商品名称 */
     private String name;
 
-    /** 简介，可为空 */
+    /** 作者 */
+    private String author;
+
+    /** 简介，可为空；数据库表暂无对应列，不参与查询与写入 */
+    @TableField(exist = false)
     private String summary;
 
     /** 纯文本详情，模板中转义展示 */
@@ -40,14 +45,14 @@ public class Product {
     /** 封面图站内静态资源相对路径 */
     private String coverImage;
 
-    /** 售价，对应 DECIMAL(12,2)，Java 使用 BigDecimal */
+    /** 售价，对应 DECIMAL(10,2)，Java 使用 BigDecimal */
     private BigDecimal price;
 
     /** 可销售库存：下单扣减，未支付取消恢复 */
     private Integer stock;
 
-    /** 状态：DRAFT 或 ON_SALE */
-    private String status;
+    /** 上架标记：1=上架 0=下架，对应数据库列 on_sale */
+    private Integer onSale;
 
     /** 排序值，越小越靠前 */
     private Integer sortOrder;
@@ -55,10 +60,12 @@ public class Product {
     /** 版本号，所有商品写操作显式递增，防旧值覆盖 */
     private Long version;
 
-    /** 创建时间 */
+    /** 创建时间，对应数据库列 create_at */
+    @TableField("create_at")
     private LocalDateTime createdAt;
 
-    /** 更新时间 */
+    /** 更新时间，对应数据库列 update_at */
+    @TableField("update_at")
     private LocalDateTime updatedAt;
 
 }

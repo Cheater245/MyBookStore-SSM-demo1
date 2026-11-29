@@ -14,6 +14,7 @@ drop table if exists `user`;
 CREATE TABLE `user` (
                         `id` bigint NOT NULL AUTO_INCREMENT,
                         `username` varchar(100) DEFAULT NULL,
+                        `display_name` varchar(50) DEFAULT NULL,
                         `password` varchar(100) NOT NULL,
                         `status` tinyint(1) NOT NULL DEFAULT '1',
                         `is_admin` tinyint(1) NOT NULL DEFAULT '0',
