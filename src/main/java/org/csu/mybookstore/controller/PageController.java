@@ -1,16 +1,18 @@
 package org.csu.mybookstore.controller;
 
-import org.csu.mybookstore.entity.DemoBook;
-import org.csu.mybookstore.entity.DemoCartLine;
-import org.csu.mybookstore.entity.DemoCatalog;
-import org.csu.mybookstore.entity.DemoCategory;
-import org.csu.mybookstore.entity.DemoOrder;
+import org.csu.mybookstore.demo.DemoBook;
+import org.csu.mybookstore.demo.DemoCatalog;
+import org.csu.mybookstore.demo.DemoCategory;
+import org.csu.mybookstore.demo.DemoOrder;
+import org.csu.mybookstore.service.CartService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -30,8 +32,11 @@ public class PageController {
 
     private final DemoCatalog catalog;
 
-    public PageController(DemoCatalog catalog) {
+    private final CartService cartService;
+
+    public PageController(DemoCatalog catalog, CartService cartService) {
         this.catalog = catalog;
+        this.cartService = cartService;
     }
 
     @ModelAttribute("year")
@@ -39,20 +44,16 @@ public class PageController {
         return java.time.Year.now().getValue();
     }
 
+    /** 顶部购物车角标：按 Session 中当前用户统计真实件数，未登录为 0。 */
     @ModelAttribute("cartCount")
-    public int cartCount() {
-        return catalog.cartCount();
+    public int cartCount(HttpSession session) {
+        Long userId = (Long) session.getAttribute(CartService.SESSION_CURRENT_USER_ID);
+        return cartService.count(userId);
     }
 
     @ModelAttribute("categories")
     public List<DemoCategory> categories() {
         return catalog.categories();
-    }
-
-    /** 首页（登录后回跳地址；/main 由 ProductController 提供）。 */
-    @GetMapping({"/home", "/Main.html"})
-    public String home() {
-        return "main";
     }
 
     /** 图书列表：支持分类、关键词、价格区间与排序。 */
@@ -124,18 +125,49 @@ public class PageController {
         return "product";
     }
 
-    /** 购物车。 */
-    @GetMapping({"/cart", "/Cart.html"})
-    public String cart(Model model) {
-        List<DemoCartLine> lines = catalog.cartLines();
-        BigDecimal subtotal = catalog.cartSubtotal();
-        BigDecimal shipping = catalog.shippingOf(subtotal);
-        model.addAttribute("lines", lines);
-        model.addAttribute("subtotal", subtotal);
-        model.addAttribute("shipping", shipping);
-        model.addAttribute("total", subtotal.add(shipping));
-        model.addAttribute("itemCount", catalog.cartCount());
-        return "cart";
+    /** 登录 / 注册。 */
+    @GetMapping({"/login", "/SignonForm.html"})
+    public String login(Model model) {
+        model.addAttribute("picks", catalog.editorsPicks());
+        return "login";
+    }
+
+    /** 演示环境没有认证逻辑：提交后直接回到首页。 */
+    @PostMapping("/login")
+    public String doLogin() {
+        return "redirect:/main";
+    }
+
+    @PostMapping("/register")
+    public String doRegister() {
+        return "redirect:/main";
+    }
+
+    /** 会员中心：个人资料。 */
+    @GetMapping({"/profile", "/EditProfile.html"})
+    public String profile(Model model) {
+        model.addAttribute("demoUser", "陈默");
+        model.addAttribute("demoUsername", "chenmo");
+        model.addAttribute("demoEmail", "chenmo@example.com");
+        model.addAttribute("demoPhone", "138 0013 6621");
+        model.addAttribute("demoAddress", "上海市杨浦区邯郸路 220 号 3 号楼 502 室");
+        return "profile";
+    }
+
+    @PostMapping("/profile")
+    public String saveProfile() {
+        return "redirect:/profile";
+    }
+
+    /** 修改密码。 */
+    @GetMapping({"/password", "/ChangePassword.html"})
+    public String password() {
+        return "password";
+    }
+
+    @PostMapping("/password")
+    public String savePassword() {
+        return "redirect:/profile";
     }
 
     /** 订单列表。 */
