@@ -1,4 +1,4 @@
-/* MyBookStore · 演示交互：数量步进、购物车合计、登录/订单标签页 */
+/* MyBookStore · 前端即时交互：数量步进与购物车合计重算，提交后以服务端数据为准 */
 (function () {
   "use strict";
 
@@ -76,19 +76,6 @@
 
     cartTable.addEventListener("input", function (event) {
       if (event.target.matches("[data-qty-input]")) {
-        recalc();
-      }
-    });
-
-    cartTable.addEventListener("click", function (event) {
-      var remove = event.target.closest("[data-remove]");
-      if (!remove) {
-        return;
-      }
-      event.preventDefault();
-      var row = remove.closest("tr");
-      if (row) {
-        row.hidden = true;
         recalc();
       }
     });
