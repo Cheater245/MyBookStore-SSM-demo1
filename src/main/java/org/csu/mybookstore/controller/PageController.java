@@ -1,18 +1,17 @@
 package org.csu.mybookstore.controller;
 
-import org.csu.mybookstore.demo.DemoBook;
-import org.csu.mybookstore.demo.DemoCatalog;
-import org.csu.mybookstore.demo.DemoCategory;
-import org.csu.mybookstore.demo.DemoOrder;
-import org.csu.mybookstore.service.CartService;
 import jakarta.servlet.http.HttpSession;
+import org.csu.mybookstore.entity.DemoBook;
+import org.csu.mybookstore.entity.DemoCatalog;
+import org.csu.mybookstore.entity.DemoCategory;
+import org.csu.mybookstore.entity.DemoOrder;
+import org.csu.mybookstore.service.CartService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -26,6 +25,7 @@ import java.util.Map;
 /**
  * 页面控制器：负责把演示数据装进 Model，再交给 Thymeleaf 渲染。
  * 只做视图编排，不写业务规则；数据暂由 DemoCatalog 提供，后续换成 Service 即可。
+ * 账户相关路由（登录/注册/资料/改密）由 AccountController 负责，购物车由 CartController 负责。
  */
 @Controller
 public class PageController {
@@ -54,6 +54,12 @@ public class PageController {
     @ModelAttribute("categories")
     public List<DemoCategory> categories() {
         return catalog.categories();
+    }
+
+    /** 首页（登录后回跳地址）：统一交给 /main，复用 ProductController 装配的首页数据。 */
+    @GetMapping({"/home", "/Main.html"})
+    public String home() {
+        return "redirect:/main";
     }
 
     /** 图书列表：支持分类、关键词、价格区间与排序。 */
@@ -123,51 +129,6 @@ public class PageController {
         model.addAttribute("book", book);
         model.addAttribute("related", catalog.related(book, 4));
         return "product";
-    }
-
-    /** 登录 / 注册。 */
-    @GetMapping({"/login", "/SignonForm.html"})
-    public String login(Model model) {
-        model.addAttribute("picks", catalog.editorsPicks());
-        return "login";
-    }
-
-    /** 演示环境没有认证逻辑：提交后直接回到首页。 */
-    @PostMapping("/login")
-    public String doLogin() {
-        return "redirect:/main";
-    }
-
-    @PostMapping("/register")
-    public String doRegister() {
-        return "redirect:/main";
-    }
-
-    /** 会员中心：个人资料。 */
-    @GetMapping({"/profile", "/EditProfile.html"})
-    public String profile(Model model) {
-        model.addAttribute("demoUser", "陈默");
-        model.addAttribute("demoUsername", "chenmo");
-        model.addAttribute("demoEmail", "chenmo@example.com");
-        model.addAttribute("demoPhone", "138 0013 6621");
-        model.addAttribute("demoAddress", "上海市杨浦区邯郸路 220 号 3 号楼 502 室");
-        return "profile";
-    }
-
-    @PostMapping("/profile")
-    public String saveProfile() {
-        return "redirect:/profile";
-    }
-
-    /** 修改密码。 */
-    @GetMapping({"/password", "/ChangePassword.html"})
-    public String password() {
-        return "password";
-    }
-
-    @PostMapping("/password")
-    public String savePassword() {
-        return "redirect:/profile";
     }
 
     /** 订单列表。 */

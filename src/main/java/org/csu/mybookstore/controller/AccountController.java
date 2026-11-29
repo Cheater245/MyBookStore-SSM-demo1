@@ -173,7 +173,17 @@ public class AccountController {
                 user.getId(), user.getUsername(), user.getDisplayName(), user.getEmail(), user.getPhone(),
                 Integer.valueOf(1).equals(user.getIsAdmin()) ? "ADMIN" : "CUSTOMER",
                 Integer.valueOf(1).equals(user.getStatus()) ? "ENABLED" : "DISABLED",
-                user.getCreateAt());
+                user.getCreateAt(),
+                avatarText(user.getDisplayName(), user.getUsername()));
+    }
+
+    /** 头像首字：昵称优先，空白回落登录名；按 code point 截取，避免 emoji 等代理对被截半 */
+    private static String avatarText(String displayName, String username) {
+        String name = hasText(displayName) ? displayName.trim() : username;
+        if (name == null || name.isBlank()) {
+            return "?";
+        }
+        return new String(Character.toChars(name.codePointAt(0)));
     }
 
     private static boolean hasText(String value) {

@@ -32,7 +32,7 @@
 
     <section class="account-body">
       <div class="account-head">
-        <span class="avatar" th:text="${#strings.substring(#strings.isEmpty(profile.displayName) ? profile.username : profile.displayName, 0, 1)}">陈</span>
+        <span class="avatar" th:text="${profile.avatarText}">陈</span>
         <div>
           <h1 th:text="${#strings.isEmpty(profile.displayName) ? profile.username : profile.displayName}">陈默</h1>
           <div class="account-meta">

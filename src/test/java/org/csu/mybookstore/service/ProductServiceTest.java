@@ -61,7 +61,7 @@ class ProductServiceTest {
     }
 
     @Test
-    @DisplayName("只按 ON_SALE 过滤，按 created_at、id 倒序并限制 3 条，不校验库存")
+    @DisplayName("只按上架标记过滤（on_sale = 1），按 create_at、id 倒序并限制 3 条，不校验库存")
     void getNewProducts_queriesOnSaleProductsOrderedByCreatedAtAndIdWithLimit() {
         when(productMapper.selectList(anyWrapper())).thenReturn(List.of());
 
@@ -74,11 +74,11 @@ class ProductServiceTest {
 
         String sqlSegment = wrapper.getSqlSegment();
         // 过滤条件只有上架状态；零库存商品也要能展示，因此不能出现库存条件
-        assertThat(sqlSegment).contains("status =").doesNotContain("stock");
-        assertThat(((AbstractWrapper<?, ?, ?>) wrapper).getParamNameValuePairs()).containsValue("ON_SALE");
+        assertThat(sqlSegment).contains("on_sale =").doesNotContain("stock");
+        assertThat(((AbstractWrapper<?, ?, ?>) wrapper).getParamNameValuePairs()).containsValue(1);
         // 先按录入时间倒序，同一时间再按 id 倒序，最后限制 3 条
-        assertThat(sqlSegment).contains("created_at DESC").contains("id DESC").contains("LIMIT 3");
-        assertThat(sqlSegment.indexOf("created_at DESC")).isLessThan(sqlSegment.indexOf("id DESC"));
+        assertThat(sqlSegment).contains("create_at DESC").contains("id DESC").contains("LIMIT 3");
+        assertThat(sqlSegment.indexOf("create_at DESC")).isLessThan(sqlSegment.indexOf("id DESC"));
     }
 
     @Test

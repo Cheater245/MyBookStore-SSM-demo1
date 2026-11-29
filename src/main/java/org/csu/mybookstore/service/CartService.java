@@ -31,8 +31,8 @@ public class CartService {
     private static final int MIN_QUANTITY = 1;
     private static final int MAX_QUANTITY = 99;
 
-    /** 只有上架商品可以加入购物车 */
-    private static final String STATUS_ON_SALE = "ON_SALE";
+    /** 只有上架商品可以加入购物车，数据库 on_sale = 1 */
+    private static final Integer ON_SALE = 1;
 
     private final CartItemMapper cartItemMapper;
 
@@ -51,7 +51,7 @@ public class CartService {
         checkQuantity(quantity);
         Product product = productMapper.selectOne(
                 new LambdaQueryWrapper<Product>().eq(Product::getSku, sku));
-        if (product == null || !STATUS_ON_SALE.equals(product.getStatus())) {
+        if (product == null || !ON_SALE.equals(product.getOnSale())) {
             throw new NoSuchElementException("商品不存在或已下架：" + sku);
         }
         CartItem existing = findOwn(userId, product.getId());

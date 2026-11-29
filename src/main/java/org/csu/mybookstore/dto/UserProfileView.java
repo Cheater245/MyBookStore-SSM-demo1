@@ -13,6 +13,7 @@ public record UserProfileView(
         String phone,
         String role,
         String status,
-        LocalDateTime createAt
+        LocalDateTime createAt,
+        String avatarText
 ) {
 }

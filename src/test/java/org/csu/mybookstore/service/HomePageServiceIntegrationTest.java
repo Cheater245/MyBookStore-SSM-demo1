@@ -26,8 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("dev")
 class HomePageServiceIntegrationTest {
 
-    /** 与 ProductService 相同的状态约定：只有上架商品对外展示 */
-    private static final String STATUS_ON_SALE = "ON_SALE";
+    /** 与 ProductService 相同的上架约定：on_sale = 1 的商品对外展示 */
+    private static final Integer ON_SALE = 1;
 
     /** 新品栏目最多展示条数，与 ProductService 约定一致 */
     private static final int MAX_NEW_PRODUCTS = 3;
@@ -104,7 +104,7 @@ class HomePageServiceIntegrationTest {
 
         assertThat(actual).hasSize(MAX_NEW_PRODUCTS);
         assertThat(actual).extracting(Product::getId).containsExactlyElementsOf(expectedIds);
-        assertThat(actual).allMatch(product -> STATUS_ON_SALE.equals(product.getStatus()));
+        assertThat(actual).allMatch(product -> ON_SALE.equals(product.getOnSale()));
     }
 
     @Test
@@ -127,13 +127,13 @@ class HomePageServiceIntegrationTest {
 
         assertThat(actual).hasSize(MAX_FEATURED_PRODUCTS);
         assertThat(actual).extracting(Product::getId).containsExactlyElementsOf(expectedIds);
-        assertThat(actual).allMatch(product -> STATUS_ON_SALE.equals(product.getStatus()));
+        assertThat(actual).allMatch(product -> ON_SALE.equals(product.getOnSale()));
     }
 
     /** 全量读取商品后只保留 ON_SALE，直接核对真实库数据，不模拟业务数据 */
     private List<Product> onSaleProducts() {
         return productMapper.selectList(null).stream()
-                .filter(product -> STATUS_ON_SALE.equals(product.getStatus()))
+                .filter(product -> ON_SALE.equals(product.getOnSale()))
                 .toList();
     }
 }
