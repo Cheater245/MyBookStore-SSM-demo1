@@ -1,10 +1,11 @@
 package org.csu.mybookstore.controller;
 
 import org.csu.mybookstore.demo.DemoBook;
-import org.csu.mybookstore.demo.DemoCartLine;
 import org.csu.mybookstore.demo.DemoCatalog;
 import org.csu.mybookstore.demo.DemoCategory;
 import org.csu.mybookstore.demo.DemoOrder;
+import org.csu.mybookstore.service.CartService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,8 +32,11 @@ public class PageController {
 
     private final DemoCatalog catalog;
 
-    public PageController(DemoCatalog catalog) {
+    private final CartService cartService;
+
+    public PageController(DemoCatalog catalog, CartService cartService) {
         this.catalog = catalog;
+        this.cartService = cartService;
     }
 
     @ModelAttribute("year")
@@ -40,9 +44,11 @@ public class PageController {
         return java.time.Year.now().getValue();
     }
 
+    /** 顶部购物车角标：按 Session 中当前用户统计真实件数，未登录为 0。 */
     @ModelAttribute("cartCount")
-    public int cartCount() {
-        return catalog.cartCount();
+    public int cartCount(HttpSession session) {
+        Long userId = (Long) session.getAttribute(CartService.SESSION_CURRENT_USER_ID);
+        return cartService.count(userId);
     }
 
     @ModelAttribute("categories")
@@ -117,20 +123,6 @@ public class PageController {
         model.addAttribute("book", book);
         model.addAttribute("related", catalog.related(book, 4));
         return "product";
-    }
-
-    /** 购物车。 */
-    @GetMapping({"/cart", "/Cart.html"})
-    public String cart(Model model) {
-        List<DemoCartLine> lines = catalog.cartLines();
-        BigDecimal subtotal = catalog.cartSubtotal();
-        BigDecimal shipping = catalog.shippingOf(subtotal);
-        model.addAttribute("lines", lines);
-        model.addAttribute("subtotal", subtotal);
-        model.addAttribute("shipping", shipping);
-        model.addAttribute("total", subtotal.add(shipping));
-        model.addAttribute("itemCount", catalog.cartCount());
-        return "cart";
     }
 
     /** 登录 / 注册。 */

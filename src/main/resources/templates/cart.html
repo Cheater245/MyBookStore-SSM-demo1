@@ -23,6 +23,10 @@
     </div>
   </section>
 
+  <div class="wrap" th:if="${error}">
+    <p class="cart-note" style="color:#c0392b" th:text="${error}">操作失败提示</p>
+  </div>
+
   <div class="wrap cart-layout">
     <section>
       <table class="cart-table" id="cartTable">
@@ -36,32 +40,47 @@
         </tr>
         </thead>
         <tbody>
-        <tr th:each="line : ${lines}" th:attr="data-price=${line.book.price}">
+        <tr th:if="${lines == null or lines.isEmpty()}">
+          <td colspan="5">
+            <p class="cart-note">购物车还是空的，<a th:href="@{/category}">去挑几本好书</a>吧。</p>
+          </td>
+        </tr>
+        <tr th:each="line : ${lines}" th:attr="data-price=${line.price}">
           <td>
             <div class="cart-product">
-              <a class="cart-cover" th:href="@{/product/{sku}(sku=${line.book.sku})}">
-                <span th:replace="~{fragments/layout :: cover(${line.book})}"></span>
+              <a class="cart-cover" th:href="@{/product/{sku}(sku=${line.sku})}">
+                <img th:src="@{${line.coverImage}}" th:alt="${line.name}" style="width:100%;height:auto;border-radius:4px" />
               </a>
               <div>
-                <a th:href="@{/product/{sku}(sku=${line.book.sku})}"><b th:text="${line.book.title}">活着</b></a>
-                <small th:text="${line.book.author} + ' · ' + ${line.book.publisher}">余华 · 作家出版社</small>
+                <a th:href="@{/product/{sku}(sku=${line.sku})}"><b th:text="${line.name}">活着</b></a>
+                <small th:text="${line.sku}">SKU</small>
+                <small th:if="${line.stock != null}" th:text="'库存 ' + ${line.stock} + ' 件'">库存 126 件</small>
               </div>
             </div>
           </td>
           <td>
-            <span class="price">¥<span th:text="${#numbers.formatDecimal(line.book.price,1,2)}">28.00</span></span>
+            <span class="price">¥<span th:text="${#numbers.formatDecimal(line.price,1,2)}">28.00</span></span>
           </td>
           <td>
-            <div class="qty cart-qty">
-              <button type="button" data-qty-step="-1" aria-label="减少数量">−</button>
-              <input type="text" th:value="${line.qty}" inputmode="numeric" data-qty-input aria-label="购买数量">
-              <button type="button" data-qty-step="1" aria-label="增加数量">＋</button>
-            </div>
+            <form method="post" th:action="@{/cart/update}" style="display:flex;align-items:center;gap:8px">
+              <input type="hidden" name="cartItemId" th:value="${line.cartItemId}" />
+              <div class="qty cart-qty">
+                <button type="button" data-qty-step="-1" aria-label="减少数量">−</button>
+                <input type="text" name="quantity" th:value="${line.quantity}" inputmode="numeric" data-qty-input aria-label="购买数量">
+                <button type="button" data-qty-step="1" aria-label="增加数量">＋</button>
+              </div>
+              <button type="submit" class="btn btn--sm btn--ghost">更新</button>
+            </form>
           </td>
           <td>
             <span class="price">¥<span data-line-total th:text="${#numbers.formatDecimal(line.lineTotal,1,2)}">28.00</span></span>
           </td>
-          <td><a class="cart-remove" href="#" data-remove>移除</a></td>
+          <td>
+            <form method="post" th:action="@{/cart/remove}">
+              <input type="hidden" name="cartItemId" th:value="${line.cartItemId}" />
+              <button type="submit" class="cart-remove">移除</button>
+            </form>
+          </td>
         </tr>
         </tbody>
       </table>

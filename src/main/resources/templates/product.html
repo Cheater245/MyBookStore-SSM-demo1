@@ -60,15 +60,16 @@
           <span><i>✓</i>签收后 7 天无理由退换</span>
         </div>
 
-        <div class="buy-row">
+        <form class="buy-row" method="post" th:action="@{/cart/add}">
+          <input type="hidden" name="sku" th:value="${book.sku}" />
           <div class="qty">
             <button type="button" data-qty-step="-1" aria-label="减少数量">−</button>
-            <input id="qty" type="text" value="1" inputmode="numeric" data-qty-input aria-label="购买数量">
+            <input id="qty" type="text" name="quantity" value="1" inputmode="numeric" data-qty-input aria-label="购买数量">
             <button type="button" data-qty-step="1" aria-label="增加数量">＋</button>
           </div>
-          <a class="btn btn--accent" th:href="@{/cart}">加入购物车</a>
+          <button type="submit" class="btn btn--accent">加入购物车</button>
           <a class="btn btn--ghost" th:href="@{/cart}">立即购买</a>
-        </div>
+        </form>
 
         <div class="product__meta">
           <span><b>出版社</b>　<span th:text="${book.publisher}">作家出版社</span></span>
