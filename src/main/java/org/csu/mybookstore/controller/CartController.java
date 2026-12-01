@@ -2,6 +2,7 @@ package org.csu.mybookstore.controller;
 
 import jakarta.servlet.http.HttpSession;
 import org.csu.mybookstore.dto.CartItemView;
+import org.csu.mybookstore.dto.SessionUser;
 import org.csu.mybookstore.service.CartService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -114,9 +115,10 @@ public class CartController {
         return "redirect:/cart";
     }
 
-    /** 读取 Session 中的当前用户，未登录返回 null。 */
+    /** 读取 loginUser 会话中的当前用户 id，未登录返回 null。 */
     private Long currentUserId(HttpSession session) {
-        return (Long) session.getAttribute(CartService.SESSION_CURRENT_USER_ID);
+        SessionUser su = (SessionUser) session.getAttribute(SessionUser.SESSION_KEY);
+        return su == null ? null : su.id();
     }
 
 }
