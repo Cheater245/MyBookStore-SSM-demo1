@@ -24,9 +24,6 @@ import java.util.NoSuchElementException;
 @Service
 public class CartService {
 
-    /** Session 中当前用户主键的键名；M1 真实登录完成后沿用同一键即可。 */
-    public static final String SESSION_CURRENT_USER_ID = "currentUserId";
-
     /** 单条目数量区间，与数据库 CHECK 约束 1~99 一致 */
     private static final int MIN_QUANTITY = 1;
     private static final int MAX_QUANTITY = 99;

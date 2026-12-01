@@ -1,6 +1,7 @@
 package org.csu.mybookstore.controller;
 
 import jakarta.servlet.http.HttpSession;
+import org.csu.mybookstore.dto.SessionUser;
 import org.csu.mybookstore.entity.DemoBook;
 import org.csu.mybookstore.entity.DemoCatalog;
 import org.csu.mybookstore.entity.DemoCategory;
@@ -44,11 +45,11 @@ public class PageController {
         return java.time.Year.now().getValue();
     }
 
-    /** 顶部购物车角标：按 Session 中当前用户统计真实件数，未登录为 0。 */
+    /** 顶部购物车角标：按 loginUser 会话中的当前用户统计真实件数，未登录为 0。 */
     @ModelAttribute("cartCount")
     public int cartCount(HttpSession session) {
-        Long userId = (Long) session.getAttribute(CartService.SESSION_CURRENT_USER_ID);
-        return cartService.count(userId);
+        SessionUser su = (SessionUser) session.getAttribute(SessionUser.SESSION_KEY);
+        return cartService.count(su == null ? null : su.id());
     }
 
     @ModelAttribute("categories")
