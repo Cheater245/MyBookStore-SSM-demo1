@@ -2,7 +2,9 @@ package org.csu.mybookstore.controller;
 
 import jakarta.servlet.http.HttpSession;
 import org.csu.mybookstore.dto.CartItemView;
+import org.csu.mybookstore.dto.SessionUser;
 import org.csu.mybookstore.service.CartService;
+import org.csu.mybookstore.service.PriceRules;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,10 +26,6 @@ import java.util.NoSuchElementException;
 @Controller
 public class CartController {
 
-    /** 满 99 包邮，否则 8 元运费（与 store.js 的即时合计口径一致）。 */
-    private static final BigDecimal FREE_SHIPPING_THRESHOLD = new BigDecimal("99");
-    private static final BigDecimal SHIPPING_FEE = new BigDecimal("8");
-
     private final CartService cartService;
 
     public CartController(CartService cartService) {
@@ -45,8 +43,8 @@ public class CartController {
         BigDecimal subtotal = lines.stream()
                 .map(CartItemView::getLineTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal shipping = lines.isEmpty() || subtotal.compareTo(FREE_SHIPPING_THRESHOLD) >= 0
-                ? BigDecimal.ZERO : SHIPPING_FEE;
+        // 运费口径收敛到 PriceRules，保证购物车页与结算页、下单金额完全一致
+        BigDecimal shipping = PriceRules.shippingOf(subtotal);
         int itemCount = cartService.count(userId);
         model.addAttribute("lines", lines);
         model.addAttribute("subtotal", subtotal);
@@ -116,7 +114,8 @@ public class CartController {
 
     /** 读取 Session 中的当前用户，未登录返回 null。 */
     private Long currentUserId(HttpSession session) {
-        return (Long) session.getAttribute(CartService.SESSION_CURRENT_USER_ID);
+        SessionUser user = (SessionUser) session.getAttribute(SessionUser.SESSION_KEY);
+        return user == null ? null : user.id();
     }
 
 }

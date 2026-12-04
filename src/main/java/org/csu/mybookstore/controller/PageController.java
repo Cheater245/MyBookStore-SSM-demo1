@@ -1,10 +1,10 @@
 package org.csu.mybookstore.controller;
 
 import jakarta.servlet.http.HttpSession;
+import org.csu.mybookstore.dto.SessionUser;
 import org.csu.mybookstore.entity.DemoBook;
 import org.csu.mybookstore.entity.DemoCatalog;
 import org.csu.mybookstore.entity.DemoCategory;
-import org.csu.mybookstore.entity.DemoOrder;
 import org.csu.mybookstore.service.CartService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -47,8 +47,9 @@ public class PageController {
     /** 顶部购物车角标：按 Session 中当前用户统计真实件数，未登录为 0。 */
     @ModelAttribute("cartCount")
     public int cartCount(HttpSession session) {
-        Long userId = (Long) session.getAttribute(CartService.SESSION_CURRENT_USER_ID);
-        return cartService.count(userId);
+        // M1 登录态存的是 SessionUser 快照（key=loginUser），未登录时角标为 0
+        SessionUser user = (SessionUser) session.getAttribute(SessionUser.SESSION_KEY);
+        return cartService.count(user == null ? null : user.id());
     }
 
     @ModelAttribute("categories")
@@ -129,25 +130,6 @@ public class PageController {
         model.addAttribute("book", book);
         model.addAttribute("related", catalog.related(book, 4));
         return "product";
-    }
-
-    /** 订单列表。 */
-    @GetMapping({"/orders", "/ListOrders.html"})
-    public String orders(Model model) {
-        model.addAttribute("orders", catalog.orders());
-        return "orders";
-    }
-
-    /** 订单详情。 */
-    @GetMapping({"/orders/{id}", "/ViewOrder.html"})
-    public String order(@PathVariable(value = "id", required = false) Long id, Model model) {
-        if (id == null) {
-            return "redirect:/orders";
-        }
-        DemoOrder order = catalog.findOrder(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "没有找到该订单"));
-        model.addAttribute("order", order);
-        return "order";
     }
 
     private boolean contains(String text, String keyword) {

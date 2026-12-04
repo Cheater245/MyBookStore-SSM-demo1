@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('确认订单')}">
+  <title>确认订单 · MyBookStore</title>
+</head>
+<body class="page-cart">
+
+<header th:replace="~{fragments/layout :: header('orders')}"></header>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="breadcrumb">
+        <a th:href="@{/main}">首页</a><span>/</span><a th:href="@{/cart}">购物车</a><span>/</span><b>确认订单</b>
+      </nav>
+      <div class="page-head__row">
+        <div>
+          <h1>确认订单</h1>
+          <p>核对商品与收货信息，提交后将生成待支付订单。</p>
+        </div>
+        <span class="head-note">共 <b th:text="${itemCount}">2</b> 件商品</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap" th:if="${error}">
+    <p class="cart-note" style="color:#c0392b" th:text="${error}">下单失败提示</p>
+  </div>
+  <div class="wrap" th:if="${msg}">
+    <p class="cart-note" style="color:#2e7d32" th:text="${msg}">提示</p>
+  </div>
+
+  <form method="post" th:action="@{/checkout}">
+    <div class="wrap cart-layout">
+      <section>
+        <h2 style="font-family:var(--serif);font-size:20px;margin-bottom:18px;">收货信息</h2>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="receiverName">收货人</label>
+            <input type="text" id="receiverName" name="receiverName" th:value="${form?.receiverName}" placeholder="请输入收货人姓名" />
+          </div>
+          <div class="form-field">
+            <label for="receiverPhone">手机号</label>
+            <input type="text" id="receiverPhone" name="receiverPhone" th:value="${form?.receiverPhone}" placeholder="请输入手机号" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="receiverAddress">收货地址</label>
+          <textarea id="receiverAddress" name="receiverAddress" placeholder="请输入详细收货地址" th:text="${form?.receiverAddress}"></textarea>
+        </div>
+
+        <h2 style="font-family:var(--serif);font-size:20px;margin:26px 0 14px;">商品清单</h2>
+        <table class="cart-table">
+          <thead>
+          <tr>
+            <th>商品</th>
+            <th>单价</th>
+            <th>数量</th>
+            <th>小计</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="line : ${lines}">
+            <td>
+              <div class="cart-product">
+                <a class="cart-cover" th:href="@{/product/{sku}(sku=${line.sku})}">
+                  <img th:src="@{${line.coverImage}}" th:alt="${line.name}" style="width:100%;height:auto;border-radius:4px" />
+                </a>
+                <div>
+                  <a th:href="@{/product/{sku}(sku=${line.sku})}"><b th:text="${line.name}">活着</b></a>
+                  <small th:text="${line.sku}">SKU</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="price">¥<span th:text="${#numbers.formatDecimal(line.price,1,2)}">28.00</span></span>
+            </td>
+            <td th:text="${line.quantity}">2</td>
+            <td>
+              <span class="price">¥<span th:text="${#numbers.formatDecimal(line.lineTotal,1,2)}">56.00</span></span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <aside class="cart-summary">
+        <h2>订单摘要</h2>
+        <div class="summary-row"><span>商品件数</span><b th:text="${itemCount}">2</b></div>
+        <div class="summary-row"><span>商品金额</span><b>¥<span th:text="${#numbers.formatDecimal(subtotal,1,2)}">56.00</span></b></div>
+        <div class="summary-row"><span>运费</span><b>¥<span th:text="${#numbers.formatDecimal(shipping,1,2)}">8.00</span></b></div>
+        <div class="summary-total">
+          <span>应付总额</span>
+          <span class="price">¥<span th:text="${#numbers.formatDecimal(total,1,2)}">64.00</span></span>
+        </div>
+
+        <button type="submit" class="btn btn--accent btn--block">提交订单</button>
+        <p class="cart-note">提交后将生成待支付订单，支付功能在 M5 接入。</p>
+      </aside>
+    </div>
+  </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

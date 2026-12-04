@@ -1,6 +1,7 @@
 package org.csu.mybookstore.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
@@ -34,10 +35,12 @@ public class CartItem {
     /** 版本号，数量写操作显式递增，防旧值覆盖 */
     private Long version;
 
-    /** 创建时间 */
+    /** 创建时间，对应数据库列 create_at（无 d，与 order 表的 created_at 不同） */
+    @TableField("create_at")
     private LocalDateTime createdAt;
 
-    /** 更新时间 */
+    /** 更新时间，对应数据库列 update_at（无 d） */
+    @TableField("update_at")
     private LocalDateTime updatedAt;
 
 }
