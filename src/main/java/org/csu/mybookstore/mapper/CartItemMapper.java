@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import org.csu.mybookstore.dto.CartItemView;
+import org.csu.mybookstore.dto.CheckoutLine;
 import org.csu.mybookstore.entity.CartItem;
 
 import java.util.List;
@@ -37,6 +38,26 @@ public interface CartItemMapper extends BaseMapper<CartItem> {
             ORDER BY ci.id DESC
             """)
     List<CartItemView> selectViewsByUserId(@Param("userId") Long userId);
+
+    /**
+     * 下单时的购物车快照：联 product 表一次读出价格/库存/上架状态，
+     * 按 product_id 升序返回——下单事务内按该顺序加锁扣库存，并发下加锁顺序一致，降低死锁概率。
+     */
+    @Select("""
+            SELECT ci.product_id AS productId,
+                   ci.quantity   AS quantity,
+                   p.sku         AS sku,
+                   p.name        AS name,
+                   p.cover_image AS coverImage,
+                   p.price       AS price,
+                   p.stock       AS stock,
+                   p.on_sale     AS onSale
+            FROM cart_item ci
+            JOIN product p ON p.id = ci.product_id
+            WHERE ci.user_id = #{userId}
+            ORDER BY ci.product_id ASC
+            """)
+    List<CheckoutLine> selectCheckoutRows(@Param("userId") Long userId);
 
     /** 购物车角标：该用户全部条目的件数合计。 */
     @Select("SELECT COALESCE(SUM(quantity), 0) FROM cart_item WHERE user_id = #{userId}")

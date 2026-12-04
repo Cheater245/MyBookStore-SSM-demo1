@@ -108,8 +108,8 @@
         <span class="price">¥<span data-total th:text="${#numbers.formatDecimal(total,1,2)}">160.00</span></span>
       </div>
 
-      <a class="btn btn--accent btn--block" th:href="@{/orders}">去结算</a>
-      <p class="cart-note">演示页面：结算与支付流程尚未接入后端。</p>
+      <a class="btn btn--accent btn--block" th:href="@{/checkout}">去结算</a>
+      <p class="cart-note">满 ¥99 免运费，提交订单后可在「我的订单」中查看。</p>
     </aside>
   </div>
 </main>

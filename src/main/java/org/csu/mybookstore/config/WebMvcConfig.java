@@ -11,6 +11,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new LoginInterceptor())
-                .addPathPatterns("/cart", "/orders", "/orders/**", "/profile", "/password");
+                .addPathPatterns("/cart", "/checkout", "/orders", "/orders/**", "/profile", "/password");
     }
 }
